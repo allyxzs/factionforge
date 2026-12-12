@@ -1,0 +1,1093 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FactionForge — editor de facções e reputação para jogos</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#12101e;color:#ece9f7}
+  header{display:flex;align-items:center;gap:14px;padding:16px 20px;background:#1c1830;border-bottom:3px solid #f59e0b;flex-wrap:wrap}
+  #mascot{width:48px;height:48px;image-rendering:pixelated;background:#2a2347;border-radius:8px;padding:4px}
+  h1{margin:0;font-size:1.7rem} h1 .forge{color:#f59e0b}
+  .sub{opacity:.88;font-size:.95rem;margin-top:2px;max-width:900px}
+  main{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:16px;max-width:1400px;margin:0 auto}
+  main>*{min-width:0}
+  .full{grid-column:1/-1}
+  .card{background:#1c1830;border:1px solid #352e52;border-radius:12px;padding:14px;margin-bottom:16px}
+  .card h2{margin:0 0 10px;font-size:1.05rem;color:#fbbf24}
+  label{display:block;font-size:.85rem;margin:10px 0 4px;opacity:.92}
+  input,select,textarea{width:100%;padding:8px;border-radius:8px;border:1px solid #4a4070;background:#12101e;color:#ece9f7;font:inherit;min-width:0}
+  input[type=color]{height:40px;padding:3px;cursor:pointer}
+  button{background:#7c3aed;color:#fff;border:0;border-radius:8px;padding:9px 13px;cursor:pointer;font-size:.92rem}
+  button:hover{background:#8b5cf6} button.sec{background:#352e52} button.sec:hover{background:#443a68}
+  button.destaque{background:#0f766e} button.destaque:hover{background:#14b8a6}
+  button.perigo{background:#8c3b4e} button.perigo:hover{background:#a34a5f}
+  .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+  .row>*{flex:1 1 auto;min-width:0}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+  .grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:0 12px}
+  #msg{min-height:1.4em;margin-top:10px;color:#fcd34d;overflow-wrap:anywhere}
+  .legenda{font-size:.8rem;opacity:.87;margin-top:8px;line-height:1.55}
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));gap:8px;margin-top:10px}
+  .stat{background:#12101e;border:1px solid #352e52;border-radius:10px;padding:8px;text-align:center}
+  .stat b{display:block;font-size:1.05rem;color:#fbbf24;overflow-wrap:anywhere}
+  .stat span{font-size:.75rem;opacity:.87}
+  .lista{list-style:none;margin:0;padding:0}
+  .lista li{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 6px;border-bottom:1px solid #352e52;flex-wrap:wrap}
+  .lista .txt{overflow-wrap:anywhere;min-width:0}
+  .lista .botoes{display:flex;gap:5px;flex-wrap:wrap}
+  .mini{background:transparent;border:1px solid #4a4070;color:#e9e4fb;padding:3px 8px;font-size:.82rem;border-radius:6px;cursor:pointer}
+  .mini:hover{background:#352e52} .mini.excluir:hover{background:#8c3b4e}
+  .vazio{opacity:.75;font-size:.9rem}
+  .faccao{display:flex;gap:10px;padding:10px;border:1px solid #352e52;border-left:6px solid #352e52;border-radius:10px;margin-bottom:8px;background:#17142a;align-items:flex-start}
+  .faccao canvas{width:40px;height:40px;image-rendering:pixelated;background:#2a2347;border-radius:8px;padding:3px;flex:0 0 auto}
+  .faccao .info{flex:1 1 auto;min-width:0}
+  .faccao .nome{font-weight:700;overflow-wrap:anywhere}
+  .faccao .meta{font-size:.8rem;opacity:.88;margin-top:3px;line-height:1.55;overflow-wrap:anywhere}
+  .faccao .acoes{display:flex;gap:5px;flex-wrap:wrap;flex:0 0 auto}
+  .badge{display:inline-block;border-radius:20px;padding:0 8px;font-size:.72rem;background:#352e52;color:#e9e4fb;vertical-align:middle;margin:1px 2px 1px 0}
+  .badge.patamar{background:#7c3aed;color:#fff;font-weight:700}
+  .pontoCor{display:inline-block;width:10px;height:10px;border-radius:50%;vertical-align:middle;margin-right:4px;border:1px solid rgba(255,255,255,.4)}
+  .icones{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+  .iconeBtn{background:#12101e;border:2px solid #352e52;border-radius:8px;padding:4px;cursor:pointer;line-height:0}
+  .iconeBtn canvas{width:32px;height:32px;image-rendering:pixelated}
+  .iconeBtn.sel{border-color:#f59e0b;background:#2a2347}
+  .patRow{display:grid;grid-template-columns:1fr 100px 1.4fr auto;gap:8px;margin-top:6px;align-items:end}
+  .acaoRow{display:grid;grid-template-columns:1fr 110px auto;gap:8px;margin-top:6px;align-items:end}
+  .matrizWrap{overflow-x:auto;max-width:100%;margin-top:8px}
+  table.matriz{border-collapse:collapse;font-size:.8rem;min-width:100%}
+  table.matriz th,table.matriz td{border:1px solid #352e52;padding:3px;text-align:center;white-space:nowrap}
+  table.matriz th{background:#17142a;color:#fcd34d;white-space:normal;overflow-wrap:anywhere}
+  table.matriz td:first-child{text-align:left;font-weight:600}
+  table.matriz input{width:48px;padding:4px 2px;text-align:center}
+  td.diag{opacity:.5}
+  #grafo{width:100%;height:auto;background:#0d0b18;border:1px solid #352e52;border-radius:10px;margin-top:10px}
+  .legendaCores{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.8rem;margin-top:8px}
+  .legendaCores i{display:inline-block;width:18px;height:5px;border-radius:3px;vertical-align:middle;margin-right:5px}
+  .repGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:10px;margin-top:12px}
+  .repCard{border:1px solid #352e52;border-top:5px solid #352e52;border-radius:10px;padding:10px;background:#17142a;min-width:0}
+  .repCard .cab{display:flex;align-items:center;gap:8px}
+  .repCard canvas{width:32px;height:32px;image-rendering:pixelated;background:#2a2347;border-radius:6px;padding:2px;flex:0 0 auto}
+  .repCard .nome{font-weight:700;overflow-wrap:anywhere;flex:1 1 auto;min-width:0}
+  .repValor{font-size:1.25rem;font-weight:800;color:#fbbf24}
+  .barra{height:10px;background:#12101e;border:1px solid #352e52;border-radius:8px;overflow:hidden;margin:6px 0}
+  .barra>i{display:block;height:100%;background:linear-gradient(90deg,#7c3aed,#f59e0b)}
+  .desbloqueios{font-size:.78rem;opacity:.9;line-height:1.5;margin:6px 0 0;padding-left:16px;overflow-wrap:anywhere}
+  #simLog{margin-top:10px;max-height:320px;overflow-y:auto}
+  .logEntry{border-left:4px solid #7c3aed;background:#17142a;border-radius:6px;padding:7px 10px;margin-top:6px;font-size:.88rem;line-height:1.55;overflow-wrap:anywhere}
+  .logEntry.dia{border-left-color:#f59e0b}
+  .simAcoes{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+  .simAcoes button{flex:1 1 auto}
+  .statLinha{font-size:.92rem;line-height:1.7;overflow-wrap:anywhere}
+  .ok{color:#6ee7b7} .aviso{color:#fcd34d}
+  @media (max-width:900px){main{grid-template-columns:1fr}.grid3{grid-template-columns:1fr 1fr}}
+  @media (max-width:480px){.grid2,.grid3{grid-template-columns:1fr}.patRow{grid-template-columns:1fr 84px auto}.patRow .patDesbloqueio{grid-column:1/-1}.acaoRow{grid-template-columns:1fr 90px auto}}
+</style>
+</head>
+<body>
+<header>
+  <canvas id="mascot" width="16" height="16" aria-label="Mascote Lia"></canvas>
+  <div>
+    <h1>Faction<span class="forge">Forge</span></h1>
+    <div class="sub">Editor de facções e reputação para jogos — facções com ícone, cor, alinhamento e patamares de reputação com desbloqueios, matriz simétrica de relações com grafo visual e um simulador de jogador com propagação entre facções aliadas e inimigas.</div>
+  </div>
+</header>
+<main>
+  <section class="full">
+    <div class="card">
+      <h2>🛡️ Conjunto de facções</h2>
+      <div class="row" style="margin-top:0">
+        <div style="flex:2 1 220px"><label for="nomeConjunto" style="margin-top:0">Nome do conjunto</label><input id="nomeConjunto" type="text" placeholder="Ex.: Facções do meu jogo"></div>
+        <div style="flex:0 1 auto;align-self:end"><button id="btnPreset" class="sec">📂 Exemplo: Facções de Aurel</button></div>
+        <div style="flex:0 1 auto;align-self:end"><button id="btnNovo" class="sec">✨ Novo conjunto</button></div>
+        <div style="flex:0 1 auto;align-self:end"><button id="btnBiblioteca">💾 Salvar na biblioteca</button></div>
+      </div>
+      <div id="msg" role="status"></div>
+      <div class="stats">
+        <div class="stat"><b id="stFaccoes">–</b><span>facções</span></div>
+        <div class="stat"><b id="stGuerras">–</b><span>pares em guerra</span></div>
+        <div class="stat"><b id="stAliancas">–</b><span>pares aliados</span></div>
+        <div class="stat"><b id="stTensao">–</b><span>tensão média do mundo</span></div>
+      </div>
+      <div class="row">
+        <button id="btnExportar" class="destaque">⬇ Exportar JSON</button>
+        <button id="btnImportar" class="sec">⬆ Importar JSON…</button>
+        <input id="fileImport" type="file" accept=".json,application/json" hidden>
+      </div>
+      <div class="legenda">O exemplo <b>Facções de Aurel</b> é <b>genérico e não-cânone</b> — inventado só para demonstrar a ferramenta, não são as facções oficiais de nenhum jogo. Tudo fica salvo automaticamente no navegador.</div>
+      <h2 style="margin-top:16px">📚 Biblioteca</h2>
+      <ul class="lista" id="listaBiblioteca"></ul>
+      <p class="vazio" id="bibVazia">Nenhum conjunto guardado ainda. Salve o atual para reutilizar depois.</p>
+    </div>
+  </section>
+
+  <section>
+    <div class="card">
+      <h2 id="editorTitulo">✏️ Nova facção</h2>
+      <label for="fNome">Nome</label>
+      <input id="fNome" type="text" placeholder="Ex.: Guarda do Amanhecer">
+      <label>Ícone 16×16 (desenhado por código)</label>
+      <div class="icones" id="icones"></div>
+      <div class="grid3">
+        <div><label for="fCor">Cor</label><input id="fCor" type="color" value="#f59e0b"></div>
+        <div><label for="fAlinhamento">Alinhamento</label>
+          <select id="fAlinhamento">
+            <option value="ordeira">Ordeira</option>
+            <option value="neutra" selected>Neutra</option>
+            <option value="caótica">Caótica</option>
+          </select></div>
+        <div><label for="fSede">Sede / local</label><input id="fSede" type="text" placeholder="Ex.: Fortaleza do Sol"></div>
+      </div>
+      <label for="fDescricao">Descrição</label>
+      <textarea id="fDescricao" rows="2" placeholder="Ex.: Ordem de cavaleiros que protege as estradas do reino."></textarea>
+      <label>Patamares de reputação (nome / limiar / desbloqueio) — limiares em ordem estritamente crescente</label>
+      <div id="patamares"></div>
+      <div class="row"><button id="btnAddPatamar" class="sec" type="button">➕ Adicionar patamar</button></div>
+      <div class="row">
+        <button id="btnSalvar">💾 Salvar facção</button>
+        <button id="btnCancelarEdicao" class="sec" hidden>Cancelar edição</button>
+      </div>
+      <div class="legenda">O jogador entra num patamar quando a reputação <b>atinge o limiar</b> dele (reputação = limiar já conta; limiar − 1 ainda é o patamar anterior). A reputação é <b>limitada (clamp)</b> ao intervalo dos patamares: do menor ao maior limiar. Limiares fora de ordem são <b>recusados ao salvar</b>.</div>
+    </div>
+
+    <div class="card">
+      <h2>📋 Facções do conjunto</h2>
+      <div id="listaFaccoes"></div>
+      <p class="vazio" id="faccoesVazio" hidden>Nenhuma facção ainda. Crie a primeira no editor acima.</p>
+    </div>
+  </section>
+
+  <section>
+    <div class="card">
+      <h2>🕸️ Grafo de relações</h2>
+      <canvas id="grafo" width="1100" height="620" aria-label="Grafo visual das relações entre facções"></canvas>
+      <div class="legendaCores">
+        <span><i style="background:#ef4444"></i>guerra (≤ −60)</span>
+        <span><i style="background:#f97316"></i>hostil (−59 a −21)</span>
+        <span><i style="background:#94a3b8"></i>neutra (−20 a 20)</span>
+        <span><i style="background:#86efac"></i>amigável (21 a 59)</span>
+        <span><i style="background:#22c55e"></i>aliada (≥ 60)</span>
+      </div>
+      <div class="legenda">Nós em círculo (layout determinístico, na ordem da lista), com cor e ícone de cada facção. A <b>espessura</b> da aresta cresce com |relação| e o número no meio é o valor da relação.</div>
+    </div>
+
+    <div class="card">
+      <h2>🔀 Matriz de relações</h2>
+      <div class="legenda" style="margin:0">Relação entre cada par de facções, de <b>−100</b> (ódio total) a <b>+100</b> (aliança total). A matriz é <b>simétrica</b>: editar A→B atualiza B→A na hora.</div>
+      <div class="matrizWrap"><table class="matriz" id="matriz"></table></div>
+      <div id="matrizAviso" class="legenda"></div>
+    </div>
+
+    <div class="card">
+      <h2>📊 Estatísticas do mundo</h2>
+      <div class="statLinha" id="estatisticas"></div>
+      <div class="legenda"><b>Tensão média do mundo</b> = média de |relação| entre todos os pares (0 = mundo indiferente; 100 = todo mundo em extremos). <b>Mais aliada</b> = maior soma de relações; <b>mais isolada</b> = menor soma.</div>
+    </div>
+  </section>
+
+  <section class="full">
+    <div class="card">
+      <h2>🎮 Simulador de jogador</h2>
+      <div class="legenda" style="margin:0">A reputação começa em <b>0</b> com todas as facções. Aplique ações numa facção-alvo e veja a <b>propagação</b>: cada outra facção muda <b>delta × fator × relação/100</b> — aliadas da alvo sobem junto, inimigas descem. Ex.: ajudar A em <b>+100</b> com fator <b>50%</b> e relação A–B <b>+50</b> dá <b>+25</b> em B; uma inimiga C com relação <b>−80</b> perde <b>40</b>.</div>
+      <div class="grid3">
+        <div><label for="simAlvo">Facção-alvo da ação</label><select id="simAlvo"></select></div>
+        <div><label for="simFator">Fator de propagação (%)</label><input id="simFator" type="number" min="0" max="200" step="5" value="50"></div>
+        <div><label for="simDecaimento">Decaimento por dia (pontos rumo a 0)</label><input id="simDecaimento" type="number" min="0" step="1" value="10"></div>
+      </div>
+      <div class="simAcoes" id="simAcoes"></div>
+      <div class="row">
+        <button id="btnAvancarDia" class="sec">🌙 Avançar dia (decaimento)</button>
+        <button id="btnResetSim" class="perigo">↺ Resetar simulação</button>
+        <div style="align-self:center" class="statLinha">Dia atual: <b id="simDia">1</b></div>
+      </div>
+      <div class="repGrid" id="repGrid"></div>
+      <h2 style="margin-top:16px">🧾 Log de eventos</h2>
+      <div id="simLog"></div>
+      <p class="vazio" id="simLogVazio">Nenhum evento ainda. Aplique uma ação acima para começar.</p>
+      <h2 style="margin-top:16px">⚙️ Ações configuráveis</h2>
+      <div class="legenda" style="margin:0">Nome e delta base de cada ação do simulador. Editar aqui muda os botões acima na hora.</div>
+      <div id="listaAcoes"></div>
+      <div class="acaoRow">
+        <div><label for="novaAcaoNome">Nova ação</label><input id="novaAcaoNome" type="text" placeholder="Ex.: Salvar a vila"></div>
+        <div><label for="novaAcaoDelta">Delta</label><input id="novaAcaoDelta" type="number" step="5" value="50"></div>
+        <button id="btnAddAcao" class="sec" type="button">➕ Adicionar</button>
+      </div>
+    </div>
+  </section>
+</main>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const clone=o=>JSON.parse(JSON.stringify(o));
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const norm=s=>String(s??"").trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+const fmt=(n,casas=1)=>Number(n).toLocaleString("pt-BR",{minimumFractionDigits:casas,maximumFractionDigits:casas});
+const fmtDelta=n=>(n>0?"+":"")+(Number.isInteger(n)?fmt(n,0):fmt(n,2).replace(/0+$/,"").replace(/,$/,""));
+const r2=n=>Math.round(n*100)/100;
+const clamp=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
+
+/* ---------- mascote Lia (mesmo mapa 16x16 dos outros Forges) ---------- */
+const LIA_COLORS={H:"#99293f",S:"#eaa886",E:"#2f6fd0",B:"#23232b",W:"#f5f5f5"};
+const LIA_MAP=["....HHHHHHHH....","...HHHHHHHHHH...","..HHHHHHHHHHHH..","..HHSSSSSSSSHH..","..HSSSSSSSSSSH..","..HSSESSSSESSH..","..HSSSSSSSSSSH..","...SSSSSSSSSS...","...SSSSSSSSSS...","....HHHHHHHH....","...HHHHHHHHHH...","..HHHHBBBBHHHH..","..HHHBBBBBBHHH..","..HHBBBBBBBBHH..","...BBBBBBBBBB...","...WW......WW..."];
+function drawLiaInto(c){const x=c.getContext("2d");x.clearRect(0,0,16,16);LIA_MAP.forEach((r,y)=>{for(let i=0;i<16;i++){const col=LIA_COLORS[r[i]];if(col){x.fillStyle=col;x.fillRect(i,y,1,1);}}});}
+drawLiaInto($("mascot"));
+
+/* ---------- ícones 16x16 desenhados por código ---------- */
+function P(x,px,py,w,h,c){x.fillStyle=c;x.fillRect(px,py,w,h);}
+const ICONS={
+  escudo:{label:"Escudo",draw(x){P(x,3,1,10,2,"#94a3b8");P(x,2,3,12,5,"#cbd5e1");P(x,3,8,10,3,"#cbd5e1");P(x,5,11,6,2,"#94a3b8");P(x,7,13,2,2,"#64748b");P(x,7,3,2,8,"#dc2626");P(x,5,5,6,2,"#dc2626");}},
+  espada:{label:"Espada",draw(x){P(x,7,0,2,2,"#f1f5f9");P(x,7,2,2,8,"#e2e8f0");P(x,8,2,1,8,"#94a3b8");P(x,4,10,8,2,"#f59e0b");P(x,7,12,2,3,"#92400e");P(x,7,15,2,1,"#fbbf24");}},
+  coroa:{label:"Coroa",draw(x){P(x,2,3,3,4,"#fbbf24");P(x,6,2,4,5,"#fbbf24");P(x,11,3,3,4,"#fbbf24");P(x,2,7,12,5,"#f59e0b");P(x,2,12,12,2,"#d97706");P(x,3,2,1,1,"#fde68a");P(x,7,1,2,1,"#fde68a");P(x,12,2,1,1,"#fde68a");P(x,4,9,2,2,"#dc2626");P(x,7,8,2,3,"#2563eb");P(x,10,9,2,2,"#16a34a");}},
+  folha:{label:"Folha",draw(x){P(x,9,1,5,3,"#22c55e");P(x,6,3,7,4,"#22c55e");P(x,4,6,7,4,"#16a34a");P(x,3,9,5,4,"#15803d");P(x,10,3,2,2,"#bbf7d0");P(x,7,6,2,2,"#86efac");P(x,5,9,2,2,"#4ade80");P(x,2,13,3,2,"#92400e");P(x,1,15,2,1,"#78350f");}},
+  engrenagem:{label:"Engrenagem",draw(x){P(x,7,1,2,3,"#94a3b8");P(x,7,12,2,3,"#94a3b8");P(x,1,7,3,2,"#94a3b8");P(x,12,7,3,2,"#94a3b8");P(x,3,3,2,2,"#94a3b8");P(x,11,3,2,2,"#94a3b8");P(x,3,11,2,2,"#94a3b8");P(x,11,11,2,2,"#94a3b8");P(x,4,4,8,8,"#a8b8c8");P(x,5,5,3,2,"#e2e8f0");x.clearRect(7,7,2,2);}},
+  lua:{label:"Lua",draw(x){P(x,9,1,4,2,"#ddd6fe");P(x,7,3,4,3,"#c4b5fd");P(x,6,6,4,4,"#a78bfa");P(x,7,10,4,3,"#a78bfa");P(x,9,13,4,2,"#8b5cf6");P(x,2,3,1,1,"#fde68a");P(x,3,9,1,1,"#fde68a");P(x,13,6,1,1,"#fde68a");P(x,12,12,2,1,"#fcd34d");}},
+  sol:{label:"Sol",draw(x){P(x,7,0,2,3,"#fb923c");P(x,7,13,2,3,"#fb923c");P(x,0,7,3,2,"#fb923c");P(x,13,7,3,2,"#fb923c");P(x,2,2,2,2,"#f97316");P(x,12,2,2,2,"#f97316");P(x,2,12,2,2,"#f97316");P(x,12,12,2,2,"#f97316");P(x,5,4,6,2,"#fde68a");P(x,4,6,8,4,"#fbbf24");P(x,5,10,6,2,"#f59e0b");P(x,6,6,2,2,"#fff7d6");}},
+  caveira:{label:"Caveira",draw(x){P(x,4,2,8,2,"#f1f5f9");P(x,3,4,10,6,"#e2e8f0");P(x,5,10,6,3,"#cbd5e1");P(x,5,6,2,2,"#111827");P(x,9,6,2,2,"#111827");P(x,7,8,2,2,"#334155");P(x,6,11,1,2,"#64748b");P(x,9,11,1,2,"#64748b");P(x,2,13,3,2,"#94a3b8");P(x,11,13,3,2,"#94a3b8");}},
+  moeda:{label:"Moeda",draw(x){P(x,5,1,6,2,"#fbbf24");P(x,3,3,10,10,"#fbbf24");P(x,5,13,6,2,"#f59e0b");P(x,5,3,6,10,"#f59e0b");P(x,7,5,2,6,"#92400e");P(x,6,6,4,1,"#92400e");P(x,6,9,4,1,"#92400e");P(x,4,4,2,2,"#fde68a");}},
+  torre:{label:"Torre",draw(x){P(x,4,1,2,3,"#94a3b8");P(x,7,1,2,3,"#94a3b8");P(x,10,1,2,3,"#94a3b8");P(x,4,4,8,11,"#a8b8c8");P(x,4,7,8,1,"#7d8ea3");P(x,4,10,8,1,"#7d8ea3");P(x,7,5,2,2,"#fbbf24");P(x,7,11,2,4,"#451a03");P(x,5,5,1,1,"#e2e8f0");}},
+  chama:{label:"Chama",draw(x){P(x,8,1,3,3,"#f97316");P(x,6,3,5,4,"#f97316");P(x,5,6,7,5,"#ea580c");P(x,6,11,5,3,"#dc2626");P(x,7,6,3,4,"#fbbf24");P(x,7,10,2,3,"#fde68a");P(x,3,13,2,2,"#b91c1c");P(x,11,12,2,3,"#b91c1c");}},
+  onda:{label:"Onda",draw(x){P(x,1,4,5,2,"#38bdf8");P(x,6,3,5,2,"#7dd3fc");P(x,11,4,4,2,"#38bdf8");P(x,0,8,6,2,"#0284c7");P(x,6,7,5,2,"#38bdf8");P(x,11,8,5,2,"#0284c7");P(x,2,12,5,2,"#0369a1");P(x,7,11,5,2,"#0284c7");P(x,12,12,3,2,"#0369a1");}}
+};
+function drawIconInto(canvas,icon){
+  const x=canvas.getContext("2d");x.clearRect(0,0,16,16);
+  (ICONS[icon]||ICONS.escudo).draw(x);
+}
+function iconHash(icon){
+  const c=document.createElement("canvas");c.width=16;c.height=16;drawIconInto(c,icon);
+  const d=c.getContext("2d").getImageData(0,0,16,16).data;
+  let h=0x811c9dc5;for(let i=0;i<d.length;i++){h^=d[i];h=Math.imul(h,0x01000193)>>>0;}
+  return h.toString(16).padStart(8,"0");
+}
+/* ---------- estado ---------- */
+const LS_KEY="factionforge:v1";
+const ALINHAMENTOS=["ordeira","neutra","caótica"];
+let seq=1;
+const novoId=prefixo=>(prefixo||"f")+(Date.now().toString(36))+(seq++);
+let conjunto={name:"Facções de Aurel",factions:[],relations:{},actions:[]};
+let biblioteca=[];
+let editandoId=null;
+let iconeSel="escudo";
+let sim=null;
+
+function patamaresPadrao(honrado,exaltado){
+  return [
+    {name:"Odiado",threshold:-1000,unlock:"caçado ao ser visto"},
+    {name:"Hostil",threshold:-500,unlock:"guardas hostis, preços +50%"},
+    {name:"Neutro",threshold:0,unlock:"acesso básico à sede"},
+    {name:"Amigável",threshold:250,unlock:"loja comum com desconto"},
+    {name:"Honrado",threshold:500,unlock:honrado||"loja rara liberada"},
+    {name:"Exaltado",threshold:1000,unlock:exaltado||"item lendário + título honorífico"}
+  ];
+}
+function acoesPadrao(){
+  return [
+    {id:novoId("a"),name:"Ajudar",delta:100},
+    {id:novoId("a"),name:"Comerciar",delta:25},
+    {id:novoId("a"),name:"Doar",delta:50},
+    {id:novoId("a"),name:"Completar missão",delta:150},
+    {id:novoId("a"),name:"Atacar",delta:-100},
+    {id:novoId("a"),name:"Roubar",delta:-40}
+  ];
+}
+function presetData(){
+  const f=(name,icon,color,alignment,headquarters,description,honrado,exaltado)=>
+    ({id:novoId("f"),name,icon,color,alignment,headquarters,description,
+      tiers:patamaresPadrao(honrado,exaltado)});
+  const factions=[
+    f("Guarda do Amanhecer","escudo","#f59e0b","ordeira","Fortaleza do Sol Nascente",
+      "Ordem de cavaleiros que protege as estradas e as vilas de Aurel.",
+      "arsenal da Guarda liberado","espada lendária do Amanhecer"),
+    f("Círculo da Lua","lua","#a78bfa","neutra","Torre Prateada",
+      "Magos e astrólogos que estudam os ciclos da lua e vendem encantamentos.",
+      "biblioteca arcana liberada","ritual maior da Lua Cheia"),
+    f("Filhos da Floresta","folha","#22c55e","neutra","Clareira Antiga",
+      "Guardiões druidas do bosque; desconfiam de quem derruba árvores.",
+      "trilhas secretas do bosque","bênção da Árvore-Mãe"),
+    f("Guilda das Moedas","moeda","#eab308","neutra","Mercado Central de Aurel",
+      "Mercadores e banqueiros: tudo tem preço, inclusive a amizade.",
+      "leilão fechado da Guilda","crédito ilimitado + cofre pessoal"),
+    f("Legião da Caveira","caveira","#ef4444","caótica","Cripta de Ossos",
+      "Necromantes e saqueadores que querem o reino para os mortos.",
+      "mercado negro da Cripta","montaria esquelética"),
+    f("Engenheiros da Forja","engrenagem","#38bdf8","ordeira","Forja Maior",
+      "Ferreiros e inventores que mantêm as máquinas e as muralhas de pé.",
+      "oficina avançada liberada","protótipo de armadura a vapor")
+  ];
+  /* relações por par (índices na lista acima) — simétricas por construção */
+  const pares=[[0,1,30],[0,2,65],[0,3,20],[0,4,-85],[0,5,55],
+               [1,2,40],[1,3,-10],[1,4,-45],[1,5,0],
+               [2,3,-30],[2,4,-70],[2,5,15],
+               [3,4,-25],[3,5,70],
+               [4,5,-60]];
+  const relations={};
+  for(const fac of factions){relations[fac.id]={};for(const outra of factions)relations[fac.id][outra.id]=fac.id===outra.id?100:0;}
+  for(const [i,j,v] of pares){
+    relations[factions[i].id][factions[j].id]=v;
+    relations[factions[j].id][factions[i].id]=v;
+  }
+  return {name:"Facções de Aurel",factions,relations,actions:acoesPadrao()};
+}
+function conjuntoVazio(nome){
+  const base=presetData();
+  const factions=[
+    {id:novoId("f"),name:"Facção A",icon:"escudo",color:"#f59e0b",alignment:"ordeira",
+     headquarters:"",description:"",tiers:patamaresPadrao()},
+    {id:novoId("f"),name:"Facção B",icon:"espada",color:"#ef4444",alignment:"caótica",
+     headquarters:"",description:"",tiers:patamaresPadrao()}
+  ];
+  const relations={};
+  for(const fac of factions){relations[fac.id]={};for(const outra of factions)relations[fac.id][outra.id]=fac.id===outra.id?100:0;}
+  return {name:nome||"Minhas facções",factions,relations,actions:base.actions};
+}
+function simPadrao(){
+  const reputations={};
+  for(const f of conjunto.factions)reputations[f.id]=0;
+  return {reputations,day:1,factorPct:50,decayPerDay:10,log:[]};
+}
+function salvarLS(){
+  try{localStorage.setItem(LS_KEY,JSON.stringify({conjunto,biblioteca,sim}));}catch(e){}
+}
+function carregarLS(){
+  try{
+    const raw=localStorage.getItem(LS_KEY);if(!raw)return false;
+    const d=JSON.parse(raw);
+    if(!d||!d.conjunto||!Array.isArray(d.conjunto.factions)||!d.conjunto.factions.length)return false;
+    conjunto=d.conjunto;biblioteca=Array.isArray(d.biblioteca)?d.biblioteca:[];
+    sim=d.sim&&d.sim.reputations?d.sim:simPadrao();
+    for(const f of conjunto.factions)if(sim.reputations[f.id]==null)sim.reputations[f.id]=0;
+    return true;
+  }catch(e){return false;}
+}
+function msg(t){$("msg").textContent=t;}
+const porId=id=>conjunto.factions.find(f=>f.id===id)||null;
+const relacao=(a,b)=>a===b?100:(Number((conjunto.relations[a]||{})[b])||0);
+
+/* ---------- regras do modelo ---------- */
+function rotuloRelacao(v){
+  if(v<=-60)return "guerra";
+  if(v<=-21)return "hostil";
+  if(v<=20)return "neutra";
+  if(v<=59)return "amigável";
+  return "aliada";
+}
+const CORES_RELACAO={"guerra":"#ef4444","hostil":"#f97316","neutra":"#94a3b8","amigável":"#86efac","aliada":"#22c55e"};
+function patamarDe(faccao,rep){
+  let atual=faccao.tiers[0];
+  for(const t of faccao.tiers)if(rep>=t.threshold)atual=t;
+  return atual;
+}
+function desbloqueiosAtivos(faccao,rep){
+  /* acumulam do patamar base (maior limiar <= 0, ex.: Neutro) ate o atual;
+     abaixo da base, vale so a penalidade do patamar atual */
+  const atual=patamarDe(faccao,rep);
+  let base=faccao.tiers[0];
+  for(const t of faccao.tiers)if(t.threshold<=0)base=t;
+  if(atual.threshold<base.threshold)return atual.unlock?[atual]:[];
+  return faccao.tiers.filter(t=>t.threshold>=base.threshold&&t.threshold<=atual.threshold&&t.unlock);
+}
+function clampRep(faccao,rep){
+  const lo=faccao.tiers[0].threshold,hi=faccao.tiers[faccao.tiers.length-1].threshold;
+  return r2(clamp(rep,lo,hi));
+}
+function estatisticas(){
+  const facs=conjunto.factions;
+  const somas=facs.map(f=>({id:f.id,name:f.name,
+    soma:facs.reduce((s,o)=>o.id===f.id?s:s+relacao(f.id,o.id),0)}));
+  const pares=[];
+  for(let i=0;i<facs.length;i++)for(let j=i+1;j<facs.length;j++){
+    const v=relacao(facs[i].id,facs[j].id);
+    pares.push({a:facs[i].id,b:facs[j].id,aName:facs[i].name,bName:facs[j].name,value:v,label:rotuloRelacao(v)});
+  }
+  const tensao=pares.length?r2(pares.reduce((s,p)=>s+Math.abs(p.value),0)/pares.length):0;
+  const ordenadas=[...somas].sort((x,y)=>y.soma-x.soma);
+  return {
+    somas,pares,tensaoMedia:tensao,
+    maisAliada:ordenadas[0]||null,
+    maisIsolada:ordenadas[ordenadas.length-1]||null,
+    guerras:pares.filter(p=>p.label==="guerra"),
+    aliancas:pares.filter(p=>p.label==="aliada")
+  };
+}
+function validarConjunto(){
+  const problemas=[];
+  for(const f of conjunto.factions){
+    const erro=validarFaccao(f);
+    if(erro)problemas.push(f.name+": "+erro);
+  }
+  for(const a of conjunto.factions)for(const b of conjunto.factions){
+    if(a.id>=b.id)continue;
+    const ab=relacao(a.id,b.id),ba=relacao(b.id,a.id);
+    if(ab<-100||ab>100)problemas.push("Relação "+a.name+"–"+b.name+" fora de −100..100 ("+ab+").");
+    if(ab!==ba)problemas.push("Matriz assimétrica: "+a.name+"→"+b.name+" = "+ab+", mas "+b.name+"→"+a.name+" = "+ba+".");
+  }
+  return {ok:problemas.length===0,problemas};
+}
+
+/* ---------- validação / CRUD de facções ---------- */
+function validarFaccao(dados){
+  if(!dados.name||!String(dados.name).trim())return "Dê um nome à facção.";
+  if(!ICONS[dados.icon])return "Ícone inválido.";
+  if(!/^#[0-9a-fA-F]{6}$/.test(String(dados.color||"")))return "Cor inválida (use o seletor de cor).";
+  if(!ALINHAMENTOS.includes(dados.alignment))return "Alinhamento inválido (ordeira, neutra ou caótica).";
+  if(!Array.isArray(dados.tiers)||dados.tiers.length<2)
+    return "A facção precisa de pelo menos 2 patamares de reputação.";
+  for(let i=0;i<dados.tiers.length;i++){
+    const t=dados.tiers[i];
+    if(!t||!String(t.name||"").trim())return "Patamar "+(i+1)+" sem nome.";
+    if(!Number.isFinite(Number(t.threshold)))return "Patamar “"+t.name+"” com limiar inválido.";
+    if(i>0&&Number(t.threshold)<=Number(dados.tiers[i-1].threshold))
+      return "Limiares fora de ordem: “"+t.name+"” ("+t.threshold+") precisa ser maior que “"+
+        dados.tiers[i-1].name+"” ("+dados.tiers[i-1].threshold+"). Patamares devem estar em ordem estritamente crescente — nada foi salvo.";
+  }
+  return null;
+}
+function limparFaccao(dados,id){
+  return {id,name:String(dados.name).trim(),icon:dados.icon,color:String(dados.color).toLowerCase(),
+    alignment:dados.alignment,headquarters:String(dados.headquarters||"").trim(),
+    description:String(dados.description||"").trim(),
+    tiers:dados.tiers.map(t=>({name:String(t.name).trim(),threshold:Number(t.threshold),
+      unlock:String(t.unlock||"").trim()}))};
+}
+function addFaction(dados){
+  const erro=validarFaccao(dados);if(erro)return {ok:false,error:erro};
+  const f=limparFaccao(dados,novoId("f"));
+  conjunto.factions.push(f);
+  conjunto.relations[f.id]={};
+  for(const outra of conjunto.factions){
+    conjunto.relations[f.id][outra.id]=outra.id===f.id?100:0;
+    if(outra.id!==f.id){
+      conjunto.relations[outra.id]=conjunto.relations[outra.id]||{};
+      if(conjunto.relations[outra.id][f.id]==null)conjunto.relations[outra.id][f.id]=0;
+    }
+  }
+  sim.reputations[f.id]=0;
+  salvarLS();renderTudo();
+  return {ok:true,faction:clone(f)};
+}
+function updateFaction(id,dados){
+  const atual=porId(id);if(!atual)return {ok:false,error:"Facção não encontrada."};
+  const erro=validarFaccao(dados);if(erro)return {ok:false,error:erro};
+  Object.assign(atual,limparFaccao(dados,id));
+  sim.reputations[id]=clampRep(atual,sim.reputations[id]||0);
+  salvarLS();renderTudo();
+  return {ok:true,faction:clone(atual)};
+}
+function duplicateFaction(id){
+  const f=porId(id);if(!f)return {ok:false,error:"Facção não encontrada."};
+  const copia=clone(f);copia.id=novoId("f");copia.name=f.name+" (cópia)";
+  conjunto.factions.push(copia);
+  conjunto.relations[copia.id]={};
+  for(const outra of conjunto.factions){
+    /* a cópia herda as relações da original com terceiros; com a original, 0 */
+    conjunto.relations[copia.id][outra.id]=outra.id===copia.id?100:(outra.id===id?0:relacao(id,outra.id));
+    if(outra.id!==copia.id){
+      conjunto.relations[outra.id]=conjunto.relations[outra.id]||{};
+      conjunto.relations[outra.id][copia.id]=conjunto.relations[copia.id][outra.id];
+    }
+  }
+  sim.reputations[copia.id]=sim.reputations[id]||0;
+  salvarLS();renderTudo();
+  return {ok:true,faction:clone(copia)};
+}
+function deleteFaction(id){
+  const f=porId(id);if(!f)return {ok:false,error:"Facção não encontrada."};
+  if(conjunto.factions.length<=1)return {ok:false,error:"O conjunto precisa de pelo menos 1 facção."};
+  conjunto.factions=conjunto.factions.filter(x=>x.id!==id);
+  delete conjunto.relations[id];
+  for(const outra of conjunto.factions)
+    if(conjunto.relations[outra.id])delete conjunto.relations[outra.id][id];
+  delete sim.reputations[id];
+  if(editandoId===id)cancelarEdicao();
+  salvarLS();renderTudo();
+  return {ok:true};
+}
+function setRelation(aId,bId,value){
+  if(!porId(aId)||!porId(bId))return {ok:false,error:"Facção de origem ou destino inexistente."};
+  if(aId===bId)return {ok:false,error:"A relação de uma facção consigo mesma é fixa (100)."};
+  const v=Number(value);
+  if(!Number.isFinite(v)||v<-100||v>100)
+    return {ok:false,error:"Relação inválida: use um número entre −100 e 100."};
+  conjunto.relations[aId]=conjunto.relations[aId]||{};
+  conjunto.relations[bId]=conjunto.relations[bId]||{};
+  conjunto.relations[aId][bId]=v;
+  conjunto.relations[bId][aId]=v; /* simetria garantida na hora */
+  salvarLS();renderGrafo();renderEstatisticas();renderCabecalho();atualizarCelulasMatriz(aId,bId,v);
+  return {ok:true,value:v,label:rotuloRelacao(v)};
+}
+
+/* ---------- ações configuráveis ---------- */
+function validarAcao(dados){
+  if(!dados.name||!String(dados.name).trim())return "Dê um nome à ação.";
+  if(!Number.isFinite(Number(dados.delta))||Number(dados.delta)===0)
+    return "O delta da ação precisa ser um número diferente de 0.";
+  return null;
+}
+function addAction(dados){
+  const erro=validarAcao(dados);if(erro)return {ok:false,error:erro};
+  const a={id:novoId("a"),name:String(dados.name).trim(),delta:Number(dados.delta)};
+  conjunto.actions.push(a);
+  salvarLS();renderSimulador();
+  return {ok:true,action:clone(a)};
+}
+function updateAction(id,dados){
+  const a=conjunto.actions.find(x=>x.id===id);
+  if(!a)return {ok:false,error:"Ação não encontrada."};
+  const erro=validarAcao(dados);if(erro)return {ok:false,error:erro};
+  a.name=String(dados.name).trim();a.delta=Number(dados.delta);
+  salvarLS();renderSimulador();
+  return {ok:true,action:clone(a)};
+}
+function deleteAction(id){
+  const a=conjunto.actions.find(x=>x.id===id);
+  if(!a)return {ok:false,error:"Ação não encontrada."};
+  if(conjunto.actions.length<=1)return {ok:false,error:"O simulador precisa de pelo menos 1 ação."};
+  conjunto.actions=conjunto.actions.filter(x=>x.id!==id);
+  salvarLS();renderSimulador();
+  return {ok:true};
+}
+
+/* ---------- simulador ---------- */
+function setSimConfig(cfg){
+  if(cfg.factorPct!=null){
+    const v=Number(cfg.factorPct);
+    if(!Number.isFinite(v)||v<0||v>200)return {ok:false,error:"Fator de propagação inválido (0 a 200%)."};
+    sim.factorPct=v;
+  }
+  if(cfg.decayPerDay!=null){
+    const v=Number(cfg.decayPerDay);
+    if(!Number.isFinite(v)||v<0)return {ok:false,error:"Decaimento inválido (0 ou mais pontos/dia)."};
+    sim.decayPerDay=v;
+  }
+  salvarLS();renderSimulador();
+  return {ok:true,factorPct:sim.factorPct,decayPerDay:sim.decayPerDay};
+}
+function aplicarDeltas(deltasBrutos){
+  /* aplica com clamp por facção; devolve deltas reais e mudanças de patamar */
+  const deltas={},mudancas=[];
+  for(const f of conjunto.factions){
+    const antes=sim.reputations[f.id]||0;
+    const depois=clampRep(f,antes+(deltasBrutos[f.id]||0));
+    sim.reputations[f.id]=depois;
+    deltas[f.id]=r2(depois-antes);
+    const patAntes=patamarDe(f,antes).name,patDepois=patamarDe(f,depois).name;
+    if(patAntes!==patDepois)
+      mudancas.push({factionId:f.id,factionName:f.name,from:patAntes,to:patDepois});
+  }
+  return {deltas,mudancas};
+}
+function applyAction(actionId,targetId){
+  const acao=conjunto.actions.find(a=>a.id===actionId);
+  if(!acao)return {ok:false,error:"Ação não encontrada."};
+  const alvo=porId(targetId);
+  if(!alvo)return {ok:false,error:"Facção-alvo não encontrada."};
+  const brutos={};
+  for(const f of conjunto.factions){
+    brutos[f.id]=f.id===targetId?acao.delta
+      :r2(acao.delta*(sim.factorPct/100)*(relacao(targetId,f.id)/100));
+  }
+  const {deltas,mudancas}=aplicarDeltas(brutos);
+  const partes=conjunto.factions
+    .filter(f=>deltas[f.id]!==0||f.id===targetId)
+    .map(f=>f.name+" "+fmtDelta(deltas[f.id])+" (→ "+fmtDelta(sim.reputations[f.id]).replace("+","")+", "+patamarDe(f,sim.reputations[f.id]).name+")");
+  let texto="Dia "+sim.day+" — "+acao.name+" → "+alvo.name+" ("+fmtDelta(acao.delta)+", fator "+fmt(sim.factorPct,0)+"%): "+partes.join(" · ")+".";
+  for(const m of mudancas)texto+=" ⚑ "+m.factionName+" mudou de patamar: "+m.from+" → "+m.to+".";
+  sim.log.push({day:sim.day,kind:"acao",text:texto});
+  salvarLS();renderSimulador();
+  return {ok:true,action:clone(acao),targetId,rawDeltas:brutos,deltas,
+    reputations:clone(sim.reputations),tierChanges:mudancas,log:texto};
+}
+function advanceDay(){
+  sim.day++;
+  const brutos={};
+  for(const f of conjunto.factions){
+    const rep=sim.reputations[f.id]||0;
+    /* decaimento: move decayPerDay pontos em direção a 0, sem ultrapassar */
+    brutos[f.id]=rep>0?-Math.min(rep,sim.decayPerDay):rep<0?Math.min(-rep,sim.decayPerDay):0;
+  }
+  const {deltas,mudancas}=aplicarDeltas(brutos);
+  const partes=conjunto.factions.filter(f=>deltas[f.id]!==0)
+    .map(f=>f.name+" "+fmtDelta(deltas[f.id])+" (→ "+fmtDelta(sim.reputations[f.id]).replace("+","")+")");
+  let texto="🌙 Dia "+sim.day+" — decaimento de "+fmt(sim.decayPerDay,0)+" pontos em direção a 0"+
+    (partes.length?": "+partes.join(" · ")+".":": nenhuma reputação para decair.");
+  for(const m of mudancas)texto+=" ⚑ "+m.factionName+" mudou de patamar: "+m.from+" → "+m.to+".";
+  sim.log.push({day:sim.day,kind:"dia",text:texto});
+  salvarLS();renderSimulador();
+  return {ok:true,day:sim.day,deltas,reputations:clone(sim.reputations),tierChanges:mudancas,log:texto};
+}
+function resetSim(){
+  const fator=sim?sim.factorPct:50,decaimento=sim?sim.decayPerDay:10;
+  sim=simPadrao();sim.factorPct=fator;sim.decayPerDay=decaimento;
+  salvarLS();renderSimulador();
+  return {ok:true,day:sim.day,reputations:clone(sim.reputations)};
+}
+/* ---------- export / import ---------- */
+function exportData(){
+  return {app:"factionforge",version:1,name:conjunto.name,
+    factions:clone(conjunto.factions),relations:clone(conjunto.relations),
+    actions:clone(conjunto.actions)};
+}
+function importText(texto){
+  let d;
+  try{d=JSON.parse(texto);}catch(e){return {ok:false,error:"Isso não é JSON válido."};}
+  if(!d||typeof d!=="object"||Array.isArray(d))return {ok:false,error:"O arquivo precisa ser um objeto JSON."};
+  if(d.app!=="factionforge")return {ok:false,error:"Arquivo de outro app (esperado app: \"factionforge\")."};
+  if(d.version!=null&&d.version!==1)return {ok:false,error:"Versão não suportada: "+d.version+" (esperado 1)."};
+  if(!d.name||!String(d.name).trim())return {ok:false,error:"Falta o campo obrigatório \"name\"."};
+  if(!Array.isArray(d.factions)||!d.factions.length)return {ok:false,error:"Falta a lista \"factions\" (pelo menos 1 facção)."};
+  if(!d.relations||typeof d.relations!=="object"||Array.isArray(d.relations))
+    return {ok:false,error:"Falta o objeto \"relations\"."};
+  if(!Array.isArray(d.actions)||!d.actions.length)return {ok:false,error:"Falta a lista \"actions\" (pelo menos 1 ação)."};
+  const ids=new Set();const factions=[];
+  for(const f of d.factions){
+    if(!f||typeof f!=="object"||!f.id||typeof f.id!=="string")
+      return {ok:false,error:"Facção sem id válido no arquivo."};
+    if(ids.has(f.id))return {ok:false,error:"Id de facção repetido no arquivo: "+f.id};
+    ids.add(f.id);
+    for(const campo of ["name","icon","color","alignment","tiers"])
+      if(f[campo]==null||f[campo]==="")
+        return {ok:false,error:"Facção “"+(f.name||f.id)+"” sem o campo obrigatório \""+campo+"\"."};
+    const erro=validarFaccao(f);
+    if(erro)return {ok:false,error:"Facção “"+f.name+"”: "+erro};
+    factions.push(limparFaccao(f,f.id));
+  }
+  const actionIds=new Set();const actions=[];
+  for(const a of d.actions){
+    if(!a||typeof a!=="object"||!a.id||typeof a.id!=="string")
+      return {ok:false,error:"Ação sem id válido no arquivo."};
+    if(actionIds.has(a.id))return {ok:false,error:"Id de ação repetido no arquivo: "+a.id};
+    actionIds.add(a.id);
+    const erro=validarAcao(a);
+    if(erro)return {ok:false,error:"Ação “"+(a.name||a.id)+"”: "+erro};
+    actions.push({id:a.id,name:String(a.name).trim(),delta:Number(a.delta)});
+  }
+  /* relações: chaves precisam existir, valores em −100..100 e matriz SIMÉTRICA
+     (par ausente conta como 0; assimétrico = importação recusada) */
+  for(const origem of Object.keys(d.relations)){
+    if(!ids.has(origem))
+      return {ok:false,error:"Relação apontando para facção inexistente: origem \""+origem+"\" não está em \"factions\"."};
+    const linha=d.relations[origem];
+    if(!linha||typeof linha!=="object"||Array.isArray(linha))
+      return {ok:false,error:"Linha de relações inválida para a facção \""+origem+"\"."};
+    for(const destino of Object.keys(linha)){
+      if(!ids.has(destino))
+        return {ok:false,error:"Relação apontando para facção inexistente: destino \""+destino+"\" não está em \"factions\"."};
+      const v=Number(linha[destino]);
+      if(!Number.isFinite(v)||v<-100||v>100)
+        return {ok:false,error:"Relação inválida (fora de −100..100) entre \""+origem+"\" e \""+destino+"\"."};
+    }
+  }
+  const relations={};
+  for(const f of factions){
+    relations[f.id]={};
+    for(const o of factions)relations[f.id][o.id]=f.id===o.id?100:0;
+  }
+  for(let i=0;i<factions.length;i++)for(let j=i+1;j<factions.length;j++){
+    const a=factions[i],b=factions[j];
+    const ab=d.relations[a.id]&&d.relations[a.id][b.id]!=null?Number(d.relations[a.id][b.id]):0;
+    const ba=d.relations[b.id]&&d.relations[b.id][a.id]!=null?Number(d.relations[b.id][a.id]):0;
+    if(ab!==ba)
+      return {ok:false,error:"Matriz de relações assimétrica: "+a.name+"→"+b.name+" = "+ab+
+        ", mas "+b.name+"→"+a.name+" = "+ba+". A importação foi recusada — corrija o arquivo para os dois lados baterem."};
+    relations[a.id][b.id]=ab;relations[b.id][a.id]=ba;
+  }
+  conjunto={name:String(d.name).trim(),factions,relations,actions};
+  editandoId=null;limparFormulario();resetSim();
+  salvarLS();renderTudo();
+  return {ok:true,total:factions.length};
+}
+
+/* ---------- render ---------- */
+function renderCabecalho(){
+  if(document.activeElement!==$("nomeConjunto"))$("nomeConjunto").value=conjunto.name;
+  const st=estatisticas();
+  $("stFaccoes").textContent=conjunto.factions.length;
+  $("stGuerras").textContent=st.guerras.length;
+  $("stAliancas").textContent=st.aliancas.length;
+  $("stTensao").textContent=fmt(st.tensaoMedia);
+}
+function renderIcones(){
+  const caixa=$("icones");caixa.innerHTML="";
+  for(const nome of Object.keys(ICONS)){
+    const b=document.createElement("button");b.type="button";
+    b.className="iconeBtn"+(nome===iconeSel?" sel":"");b.title=ICONS[nome].label;b.dataset.icone=nome;
+    const c=document.createElement("canvas");c.width=16;c.height=16;drawIconInto(c,nome);
+    b.appendChild(c);
+    b.onclick=()=>{iconeSel=nome;renderIcones();};
+    caixa.appendChild(b);
+  }
+}
+function renderFaccoes(){
+  const lista=$("listaFaccoes");lista.innerHTML="";
+  for(const f of conjunto.factions){
+    const el=document.createElement("div");el.className="faccao";el.dataset.id=f.id;
+    el.style.borderLeftColor=f.color;
+    const c=document.createElement("canvas");c.width=16;c.height=16;drawIconInto(c,f.icon);
+    const info=document.createElement("div");info.className="info";
+    const patamares=f.tiers.map(t=>'<span class="badge">'+esc(t.name)+" "+fmtDelta(t.threshold)+"</span>").join("");
+    info.innerHTML='<div class="nome"><span class="pontoCor" style="background:'+esc(f.color)+'"></span>'+esc(f.name)+
+      ' <span class="badge">'+esc(f.alignment)+"</span></div>"+
+      '<div class="meta">'+(f.headquarters?"🏰 "+esc(f.headquarters):"")+
+      (f.description?(f.headquarters?"<br>":"")+esc(f.description):"")+
+      "<br>"+patamares+"</div>";
+    const acoes=document.createElement("div");acoes.className="acoes";
+    const mk=(txt,fn,cls)=>{const b=document.createElement("button");b.className="mini "+(cls||"");b.textContent=txt;b.onclick=fn;acoes.appendChild(b);};
+    mk("✏️ Editar",()=>editar(f.id));
+    mk("⧉ Duplicar",()=>{const r=duplicateFaction(f.id);msg(r.ok?"Facção duplicada: "+r.faction.name:r.error);});
+    mk("× Excluir",()=>{const r=deleteFaction(f.id);msg(r.ok?"Facção excluída: "+f.name:"⛔ "+r.error);},"excluir");
+    el.appendChild(c);el.appendChild(info);el.appendChild(acoes);
+    lista.appendChild(el);
+  }
+  $("faccoesVazio").hidden=conjunto.factions.length>0;
+}
+function corCelula(v){
+  const rotulo=rotuloRelacao(v);
+  const alpha=rotulo==="neutra"?0.08:0.18+Math.abs(v)/100*0.35;
+  const hex=CORES_RELACAO[rotulo];
+  const r=parseInt(hex.slice(1,3),16),g=parseInt(hex.slice(3,5),16),b=parseInt(hex.slice(5,7),16);
+  return "rgba("+r+","+g+","+b+","+alpha.toFixed(2)+")";
+}
+let renderizandoMatriz=false;
+function renderMatriz(){
+  if(renderizandoMatriz)return; /* blur/change do input focado nao pode reentrar */
+  renderizandoMatriz=true;
+  try{
+  const tabela=$("matriz");
+  let html="<tr><th>facção ↓ / facção →</th>"+
+    conjunto.factions.map(f=>"<th>"+esc(f.name)+"</th>").join("")+"</tr>";
+  for(const origem of conjunto.factions){
+    html+="<tr><td>"+esc(origem.name)+"</td>";
+    for(const destino of conjunto.factions){
+      if(origem.id===destino.id){html+='<td class="diag">—</td>';continue;}
+      const v=relacao(origem.id,destino.id);
+      html+='<td style="background:'+corCelula(v)+'" data-celula="'+origem.id+"|"+destino.id+'">'+
+        '<input type="number" min="-100" max="100" step="5" value="'+v+'" data-de="'+origem.id+
+        '" data-para="'+destino.id+'" title="'+esc(origem.name)+" × "+esc(destino.name)+": "+rotuloRelacao(v)+
+        '" aria-label="Relação entre '+esc(origem.name)+" e "+esc(destino.name)+'"></td>';
+    }
+    html+="</tr>";
+  }
+  tabela.innerHTML=html;
+  tabela.querySelectorAll("input").forEach(inp=>{
+    inp.addEventListener("input",()=>{
+      const v=Number(inp.value);
+      if(inp.value.trim()===""||!Number.isFinite(v))return;
+      const r=setRelation(inp.dataset.de,inp.dataset.para,v);
+      if(!r.ok)msg("⛔ "+r.error);
+    });
+    inp.addEventListener("change",()=>renderMatriz());
+  });
+  renderMatrizAviso();
+  }finally{renderizandoMatriz=false;}
+}
+function atualizarCelulasMatriz(aId,bId,v){
+  for(const [de,para] of [[aId,bId],[bId,aId]]){
+    const inp=$("matriz").querySelector('input[data-de="'+de+'"][data-para="'+para+'"]');
+    if(inp&&document.activeElement!==inp)inp.value=v;
+    if(inp&&document.activeElement===inp)inp.value=v;
+    const celula=$("matriz").querySelector('[data-celula="'+de+"|"+para+'"]');
+    if(celula)celula.style.background=corCelula(v);
+    if(inp)inp.title=porId(de).name+" × "+porId(para).name+": "+rotuloRelacao(v);
+  }
+  renderMatrizAviso();
+}
+function renderMatrizAviso(){
+  const st=estatisticas();
+  $("matrizAviso").innerHTML="Pares: <b>"+st.guerras.length+" em guerra</b> · <b>"+
+    st.pares.filter(p=>p.label==="hostil").length+" hostis</b> · <b>"+
+    st.pares.filter(p=>p.label==="neutra").length+" neutros</b> · <b>"+
+    st.pares.filter(p=>p.label==="amigável").length+" amigáveis</b> · <b>"+
+    st.aliancas.length+" aliados</b>. Faixas: guerra ≤ −60 · hostil −59 a −21 · neutra −20 a 20 · amigável 21 a 59 · aliada ≥ 60.";
+}
+function renderGrafo(){
+  const canvas=$("grafo"),x=canvas.getContext("2d");
+  const W=canvas.width,H=canvas.height;
+  x.clearRect(0,0,W,H);
+  x.fillStyle="#0d0b18";x.fillRect(0,0,W,H);
+  const facs=conjunto.factions;
+  const cx=W/2,cy=H/2,raio=Math.min(W,H)/2-95;
+  const pos=facs.map((f,i)=>{
+    const ang=-Math.PI/2+i*2*Math.PI/Math.max(1,facs.length);
+    return {f,x:facs.length===1?cx:cx+Math.cos(ang)*raio,y:facs.length===1?cy:cy+Math.sin(ang)*raio};
+  });
+  let arestas=0;
+  for(let i=0;i<pos.length;i++)for(let j=i+1;j<pos.length;j++){
+    const v=relacao(pos[i].f.id,pos[j].f.id);
+    arestas++;
+    x.strokeStyle=CORES_RELACAO[rotuloRelacao(v)];
+    x.globalAlpha=rotuloRelacao(v)==="neutra"?0.45:0.9;
+    x.lineWidth=1+Math.abs(v)/100*8;
+    x.beginPath();x.moveTo(pos[i].x,pos[i].y);x.lineTo(pos[j].x,pos[j].y);x.stroke();
+    x.globalAlpha=1;
+    const mx=(pos[i].x+pos[j].x)/2,my=(pos[i].y+pos[j].y)/2;
+    x.font="bold 15px system-ui";x.textAlign="center";
+    const rotulo=fmtDelta(v);
+    const largura=x.measureText(rotulo).width+8;
+    x.fillStyle="rgba(13,11,24,0.85)";
+    x.fillRect(mx-largura/2,my-11,largura,20);
+    x.fillStyle=CORES_RELACAO[rotuloRelacao(v)];
+    x.fillText(rotulo,mx,my+4);
+  }
+  for(const p of pos){
+    x.beginPath();x.arc(p.x,p.y,42,0,7);
+    x.fillStyle="#1c1830";x.fill();
+    x.lineWidth=5;x.strokeStyle=p.f.color;x.stroke();
+    const icone=document.createElement("canvas");icone.width=16;icone.height=16;
+    drawIconInto(icone,p.f.icon);
+    x.imageSmoothingEnabled=false;
+    x.drawImage(icone,p.x-24,p.y-24,48,48);
+    x.font="bold 16px system-ui";x.textAlign="center";
+    const largura=x.measureText(p.f.name).width+10;
+    x.fillStyle="rgba(13,11,24,0.85)";
+    x.fillRect(p.x-largura/2,p.y+46,largura,22);
+    x.fillStyle="#ece9f7";
+    x.fillText(p.f.name,p.x,p.y+62);
+  }
+  canvas.dataset.nodes=String(pos.length);
+  canvas.dataset.edges=String(arestas);
+}
+function renderEstatisticas(){
+  const st=estatisticas();
+  const val=validarConjunto();
+  let html="";
+  if(st.maisAliada)html+="🤝 <b>Mais aliada:</b> "+esc(st.maisAliada.name)+" (soma das relações "+fmtDelta(st.maisAliada.soma)+")<br>";
+  if(st.maisIsolada)html+="🏝️ <b>Mais isolada:</b> "+esc(st.maisIsolada.name)+" (soma das relações "+fmtDelta(st.maisIsolada.soma)+")<br>";
+  html+="⚔️ <b>Pares em guerra:</b> "+(st.guerras.length
+    ?st.guerras.map(p=>esc(p.aName)+" × "+esc(p.bName)+" ("+fmtDelta(p.value)+")").join(" · ")
+    :"nenhum")+"<br>";
+  html+="🕊️ <b>Pares aliados:</b> "+(st.aliancas.length
+    ?st.aliancas.map(p=>esc(p.aName)+" × "+esc(p.bName)+" ("+fmtDelta(p.value)+")").join(" · ")
+    :"nenhum")+"<br>";
+  html+="🌡️ <b>Tensão média do mundo:</b> "+fmt(st.tensaoMedia)+" (média de |relação| entre "+st.pares.length+" pares)<br>";
+  html+=val.ok?'<span class="ok">✅ Conjunto válido: patamares em ordem, relações em −100..100 e matriz simétrica.</span>'
+    :val.problemas.map(p=>'<span class="aviso">⚠️ '+esc(p)+"</span>").join("<br>");
+  $("estatisticas").innerHTML=html;
+}
+function renderBiblioteca(){
+  const lista=$("listaBiblioteca");lista.innerHTML="";
+  biblioteca.forEach((item,i)=>{
+    const li=document.createElement("li");
+    const txt=document.createElement("span");txt.className="txt";
+    txt.textContent=item.name+" ("+item.factions.length+" facções)";
+    const botoes=document.createElement("span");botoes.className="botoes";
+    const abrir=document.createElement("button");abrir.className="mini";abrir.textContent="Abrir";
+    abrir.onclick=()=>{conjunto=clone(item);editandoId=null;limparFormulario();resetSim();salvarLS();renderTudo();
+      msg("Conjunto aberto da biblioteca: "+item.name);};
+    const excluir=document.createElement("button");excluir.className="mini excluir";excluir.textContent="× Excluir";
+    excluir.onclick=()=>{biblioteca.splice(i,1);salvarLS();renderBiblioteca();msg("Removido da biblioteca: "+item.name);};
+    botoes.appendChild(abrir);botoes.appendChild(excluir);
+    li.appendChild(txt);li.appendChild(botoes);lista.appendChild(li);
+  });
+  $("bibVazia").hidden=biblioteca.length>0;
+}
+function renderSimulador(){
+  const alvoAtual=$("simAlvo").value;
+  $("simAlvo").innerHTML=conjunto.factions.map(f=>'<option value="'+f.id+'">'+esc(f.name)+"</option>").join("");
+  if(porId(alvoAtual))$("simAlvo").value=alvoAtual;
+  if(document.activeElement!==$("simFator"))$("simFator").value=sim.factorPct;
+  if(document.activeElement!==$("simDecaimento"))$("simDecaimento").value=sim.decayPerDay;
+  $("simDia").textContent=sim.day;
+  const caixaAcoes=$("simAcoes");caixaAcoes.innerHTML="";
+  for(const a of conjunto.actions){
+    const b=document.createElement("button");
+    b.dataset.actionId=a.id;
+    b.className=a.delta<0?"perigo":"";
+    b.textContent=a.name+" ("+fmtDelta(a.delta)+")";
+    b.onclick=()=>{
+      const r=applyAction(a.id,$("simAlvo").value);
+      msg(r.ok?"Ação aplicada: "+a.name+" → "+porId($("simAlvo").value).name:"⛔ "+r.error);
+    };
+    caixaAcoes.appendChild(b);
+  }
+  const grid=$("repGrid");grid.innerHTML="";
+  for(const f of conjunto.factions){
+    const rep=sim.reputations[f.id]||0;
+    const patamar=patamarDe(f,rep);
+    const lo=f.tiers[0].threshold,hi=f.tiers[f.tiers.length-1].threshold;
+    const pct=hi>lo?clamp((rep-lo)/(hi-lo)*100,0,100):0;
+    const card=document.createElement("div");card.className="repCard";card.dataset.id=f.id;
+    card.style.borderTopColor=f.color;
+    const cab=document.createElement("div");cab.className="cab";
+    const c=document.createElement("canvas");c.width=16;c.height=16;drawIconInto(c,f.icon);
+    cab.appendChild(c);
+    const nome=document.createElement("span");nome.className="nome";nome.textContent=f.name;
+    cab.appendChild(nome);
+    const valor=document.createElement("span");valor.className="repValor";
+    valor.textContent=fmtDelta(rep).replace("+","");
+    cab.appendChild(valor);
+    card.appendChild(cab);
+    const linha=document.createElement("div");
+    linha.innerHTML='<span class="badge patamar patamarAtual">'+esc(patamar.name)+"</span>"+
+      '<span class="legenda" style="margin:0">limiar '+fmtDelta(patamar.threshold)+"</span>";
+    card.appendChild(linha);
+    const barra=document.createElement("div");barra.className="barra";
+    barra.innerHTML='<i style="width:'+pct+'%"></i>';
+    card.appendChild(barra);
+    const desbloqueios=desbloqueiosAtivos(f,rep);
+    if(desbloqueios.length){
+      const ul=document.createElement("ul");ul.className="desbloqueios";
+      ul.innerHTML=desbloqueios.map(t=>"<li>🔓 <b>"+esc(t.name)+":</b> "+esc(t.unlock)+"</li>").join("");
+      card.appendChild(ul);
+    }
+    grid.appendChild(card);
+  }
+  const log=$("simLog");log.innerHTML="";
+  for(const entrada of [...sim.log].reverse()){
+    const div=document.createElement("div");
+    div.className="logEntry"+(entrada.kind==="dia"?" dia":"");
+    div.textContent=entrada.text;
+    log.appendChild(div);
+  }
+  $("simLogVazio").hidden=sim.log.length>0;
+  const listaAcoes=$("listaAcoes");listaAcoes.innerHTML="";
+  for(const a of conjunto.actions){
+    const div=document.createElement("div");div.className="acaoRow";div.dataset.id=a.id;
+    div.innerHTML='<div><label>Nome<input class="acaoNome" type="text" value="'+esc(a.name)+'"></label></div>'+
+      '<div><label>Delta<input class="acaoDelta" type="number" step="5" value="'+a.delta+'"></label></div>'+
+      '<button type="button" class="mini excluir">× Excluir</button>';
+    const salvar=()=>{
+      const r=updateAction(a.id,{name:div.querySelector(".acaoNome").value,
+        delta:Number(div.querySelector(".acaoDelta").value)});
+      msg(r.ok?"Ação atualizada: "+r.action.name+" ("+fmtDelta(r.action.delta)+")":"⛔ "+r.error);
+      if(!r.ok)renderSimulador();
+    };
+    div.querySelector(".acaoNome").addEventListener("change",salvar);
+    div.querySelector(".acaoDelta").addEventListener("change",salvar);
+    div.querySelector("button").onclick=()=>{
+      const r=deleteAction(a.id);msg(r.ok?"Ação excluída: "+a.name:"⛔ "+r.error);
+    };
+    listaAcoes.appendChild(div);
+  }
+}
+function renderTudo(){
+  renderCabecalho();renderFaccoes();renderMatriz();renderGrafo();
+  renderEstatisticas();renderBiblioteca();renderSimulador();
+}
+/* ---------- formulário / ações ---------- */
+function linhaPatamar(t){
+  const div=document.createElement("div");div.className="patRow";
+  div.innerHTML='<div><label>Patamar<input class="patNome" type="text" placeholder="Ex.: Honrado" value="'+esc(t?t.name:"")+'"></label></div>'+
+    '<div><label>Limiar<input class="patLimiar" type="number" step="50" value="'+(t?t.threshold:0)+'"></label></div>'+
+    '<div class="patDesbloqueio"><label>Desbloqueio<input class="patUnlock" type="text" placeholder="Ex.: loja rara liberada" value="'+esc(t?t.unlock:"")+'"></label></div>'+
+    '<button type="button" class="mini excluir">×</button>';
+  div.querySelector("button").onclick=()=>div.remove();
+  return div;
+}
+function renderPatamares(tiers){
+  const caixa=$("patamares");caixa.innerHTML="";
+  (tiers&&tiers.length?tiers:patamaresPadrao()).forEach(t=>caixa.appendChild(linhaPatamar(t)));
+}
+function lerPatamares(){
+  return [...$("patamares").querySelectorAll(".patRow")].map(div=>({
+    name:div.querySelector(".patNome").value.trim(),
+    threshold:Number(div.querySelector(".patLimiar").value),
+    unlock:div.querySelector(".patUnlock").value.trim()
+  }));
+}
+function lerFormulario(){
+  return {name:$("fNome").value,icon:iconeSel,color:$("fCor").value,
+    alignment:$("fAlinhamento").value,headquarters:$("fSede").value,
+    description:$("fDescricao").value,tiers:lerPatamares()};
+}
+function limparFormulario(){
+  editandoId=null;iconeSel="escudo";
+  $("fNome").value="";$("fCor").value="#f59e0b";$("fAlinhamento").value="neutra";
+  $("fSede").value="";$("fDescricao").value="";
+  renderPatamares(patamaresPadrao());
+  $("editorTitulo").textContent="✏️ Nova facção";$("btnCancelarEdicao").hidden=true;
+  renderIcones();
+}
+function cancelarEdicao(){limparFormulario();}
+function editar(id){
+  const f=porId(id);if(!f)return;
+  editandoId=id;iconeSel=f.icon;
+  $("fNome").value=f.name;$("fCor").value=f.color;$("fAlinhamento").value=f.alignment;
+  $("fSede").value=f.headquarters||"";$("fDescricao").value=f.description||"";
+  renderPatamares(clone(f.tiers));
+  $("editorTitulo").textContent="✏️ Editando: "+f.name;$("btnCancelarEdicao").hidden=false;
+  renderIcones();
+  $("editorTitulo").scrollIntoView({block:"center"});
+}
+$("btnAddPatamar").onclick=()=>$("patamares").appendChild(linhaPatamar(null));
+$("btnSalvar").onclick=()=>{
+  const dados=lerFormulario();
+  const r=editandoId?updateFaction(editandoId,dados):addFaction(dados);
+  if(!r.ok){msg("⛔ "+r.error);return;}
+  msg("Facção salva: "+r.faction.name);
+  limparFormulario();renderTudo();
+};
+$("btnCancelarEdicao").onclick=()=>{cancelarEdicao();msg("Edição cancelada.");};
+function carregarPreset(){
+  conjunto=presetData();limparFormulario();resetSim();salvarLS();renderTudo();
+}
+$("btnPreset").onclick=()=>{carregarPreset();msg("Exemplo carregado: Facções de Aurel (6 facções) — genérico, não-cânone.");};
+$("btnNovo").onclick=()=>{
+  conjunto=conjuntoVazio("Minhas facções");limparFormulario();resetSim();salvarLS();renderTudo();
+  msg("Conjunto novo: edite a Facção A e a Facção B ou crie as suas!");
+};
+$("nomeConjunto").addEventListener("input",e=>{conjunto.name=e.target.value;salvarLS();});
+$("btnBiblioteca").onclick=()=>{
+  const item=clone(conjunto);item.name=conjunto.name.trim()||"Sem nome";
+  const i=biblioteca.findIndex(b=>norm(b.name)===norm(item.name));
+  if(i>=0)biblioteca[i]=item;else biblioteca.push(item);
+  salvarLS();renderBiblioteca();msg("Guardado na biblioteca: "+item.name);
+};
+$("btnExportar").onclick=()=>{
+  const blob=new Blob([JSON.stringify(exportData(),null,2)],{type:"application/json"});
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);
+  a.download="factionforge-faccoes.json";a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+  msg("JSON exportado: "+conjunto.name);
+};
+$("btnImportar").onclick=()=>$("fileImport").click();
+$("fileImport").addEventListener("change",async e=>{
+  const f=e.target.files[0];e.target.value="";if(!f)return;
+  const r=importText(await f.text());
+  msg(r.ok?"Importado: "+conjunto.name+" ("+r.total+" facções)":"⛔ Importação recusada: "+r.error);
+});
+$("simFator").addEventListener("change",e=>{
+  const r=setSimConfig({factorPct:Number(e.target.value)});
+  msg(r.ok?"Fator de propagação: "+fmt(r.factorPct,0)+"%":"⛔ "+r.error);
+});
+$("simDecaimento").addEventListener("change",e=>{
+  const r=setSimConfig({decayPerDay:Number(e.target.value)});
+  msg(r.ok?"Decaimento: "+fmt(r.decayPerDay,0)+" pontos/dia em direção a 0":"⛔ "+r.error);
+});
+$("btnAvancarDia").onclick=()=>{
+  const r=advanceDay();
+  msg("🌙 Dia "+r.day+" — decaimento aplicado.");
+};
+$("btnResetSim").onclick=()=>{resetSim();msg("Simulação resetada: reputação 0 com todas as facções, dia 1.");};
+$("btnAddAcao").onclick=()=>{
+  const r=addAction({name:$("novaAcaoNome").value,delta:Number($("novaAcaoDelta").value)});
+  if(!r.ok){msg("⛔ "+r.error);return;}
+  $("novaAcaoNome").value="";
+  msg("Ação adicionada: "+r.action.name+" ("+fmtDelta(r.action.delta)+")");
+};
+
+/* ---------- início ---------- */
+if(!carregarLS()){conjunto=presetData();sim=simPadrao();salvarLS();}
+limparFormulario();
+renderTudo();
+
+/* ---------- API pública (verificação / integração) ---------- */
+window.FactionForge={
+  getState:()=>({name:conjunto.name,factions:clone(conjunto.factions),
+    relations:clone(conjunto.relations),actions:clone(conjunto.actions),
+    biblioteca:clone(biblioteca),sim:clone(sim)}),
+  getFactions:()=>clone(conjunto.factions),
+  preset:()=>{carregarPreset();return clone(conjunto);},
+  novoConjunto:(nome)=>{conjunto=conjuntoVazio(nome);limparFormulario();resetSim();salvarLS();renderTudo();},
+  addFaction,updateFaction,duplicateFaction,deleteFaction,setRelation,
+  relation:(a,b)=>relacao(a,b),relationLabel:rotuloRelacao,
+  addAction,updateAction,deleteAction,
+  applyAction,advanceDay,resetSim,setSimConfig,
+  tierFor:(factionId,rep)=>{const f=porId(factionId);return f?clone(patamarDe(f,rep)):null;},
+  stats:estatisticas,validateSet:validarConjunto,
+  exportData,importText,
+  iconNames:()=>Object.keys(ICONS),
+  iconHashes:()=>Object.fromEntries(Object.keys(ICONS).map(k=>[k,iconHash(k)]))
+};
+</script>
+</body>
+</html>
